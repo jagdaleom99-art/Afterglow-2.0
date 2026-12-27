@@ -20,6 +20,12 @@
 <div id="mapPanel"><div id="mapHead"><div class="mapBtns"><button id="puneMap">PUNE</button><button id="solapurMap">SOLAPUR</button></div><button class="alt" id="closeMap">CLOSE ✕</button></div><div id="map"></div></div>
 <div id="gate"><div id="card"><h1>AFTERGLOW</h1><div style="color:#cbb8d7;font-size:12px;letter-spacing:2px">A WORLD FOR TWO</div><p>Explore a living romantic world inspired by Pune and Solapur. Join the shared public world — no codes, no private rooms.</p><input id="player" maxlength="18" value="Omm" placeholder="Your name"><button id="join">ENTER PUBLIC WORLD</button><div id="status">The world is waiting for you ♡</div></div></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button id="jump">JUMP</button><button id="crouch">CROUCH</button><button id="sprint">SPRINT</button><button id="wave">WAVE</button><button id="hug">HUG</button><button id="memory">MEMORY +2</button></div></div><div id="toast">Find your person. Make a memory. ♡</div>
+<script>
+window.__afterglowBoot=false;
+window.addEventListener('error',function(e){var n=document.getElementById('status');if(n)n.textContent='Game startup error: '+(e.message||'unknown error');});
+window.addEventListener('unhandledrejection',function(e){var n=document.getElementById('status');if(n)n.textContent='Game startup error: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason||'module failed'));});
+setTimeout(function(){if(!window.__afterglowBoot){var n=document.getElementById('status');if(n)n.textContent='3D engine did not start. Check internet/CDN connection and send this screen to support.';}},12000);
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 
 <script type="module">
@@ -29,7 +35,7 @@ const el=id=>document.getElementById(id),world=el('world'),gate=el('gate'),contr
 let socket=null,myId='',bond=12,remote=new Map(),joy={x:0,y:0},drag=false,sprinting=false,crouch=false,jumpV=0,lastSend=0,mapObj=null,activeCity='Pune',leafletPromise=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9ce);scene.fog=new THREE.Fog(0x9bb9ce,65,230);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;world.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});window.__afterglowBoot=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;world.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x465044,2.0));
 const sun=new THREE.DirectionalLight(0xffe0bd,2.5);sun.position.set(-45,65,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
