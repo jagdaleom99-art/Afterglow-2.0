@@ -94,6 +94,7 @@ def main():
             for parts,info in records:
                 if resolution not in [p.lower() for p in parts]: continue
                 ext=Path(parts[-1]).suffix.lower()
+                if not ext and parts[-1].lower() in ("jpg","jpeg","png","tif","tiff"): ext="."+parts[-1].lower()
                 if ext not in (".jpg",".jpeg",".png",".tif",".tiff"): continue
                 kind=map_type(parts[:-1])
                 if not kind: continue
