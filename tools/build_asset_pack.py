@@ -52,6 +52,8 @@ def pick_resolution(records):
 def main():
     TEXTURE_ROOT.mkdir(parents=True,exist_ok=True)
     catalog=request("https://api.polyhaven.com/assets?type=textures")
+    print(f"Poly Haven texture catalog entries: {len(catalog)}",flush=True)
+    if catalog: print("Catalog sample:", next(iter(catalog.items()))[0], list(next(iter(catalog.items()))[1].keys()),flush=True)
     keywords=["asphalt","concrete","grass","brick","stone","wood","dirt","gravel","paving","sand","wall","soil"]
     chosen=[]
     used=set()
@@ -85,6 +87,7 @@ def main():
             file_tree=request("https://api.polyhaven.com/files/"+asset_id)
             records=collect(file_tree)
             resolution=pick_resolution(records)
+            print(f"Inspecting {asset_id}: {len(records)} files; resolution={resolution}; paths={[p for p,_ in records[:5]]}",flush=True)
             if not resolution: continue
             # Select one best image for each PBR channel at the highest common resolution.
             by_type={}
@@ -98,7 +101,9 @@ def main():
                 rank=(0 if (kind in ("normal","height","ao") and ext==".png") or (kind in ("albedo","roughness","metallic") and ext in (".jpg",".jpeg")) else 1)
                 if kind not in by_type or rank<by_type[kind][0]:
                     by_type[kind]=(rank,info,ext)
-            if "albedo" not in by_type: continue
+            if "albedo" not in by_type:
+                print(f"No albedo map found for {asset_id}; channels={list(by_type)}",flush=True)
+                continue
             selected={k:v for k,(_,v,_) in by_type.items()}
             size=sum(int(v.get("size",0)) for v in selected.values())
             if size<=0 or total+size>MAXIMUM: continue
