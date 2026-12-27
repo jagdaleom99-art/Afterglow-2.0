@@ -20,6 +20,7 @@ AFTERGLOW is an original third-person co-op open-world action-adventure for Andr
 - Early physics: acceleration/deceleration, gravity jump arc, stamina-limited sprint, dodge impulse, building/tree/fountain collision.
 - Early action loop: aim, pulse projectile, reload, hostile scout AI, health, respawn.
 - First chapter mission chain: signal marker → hostile scouts → reunion at fountain → companion escort to gate.
+- Versioned offline checkpoint persistence: mission stage, player position, health, stamina, ammunition, score and relationship bond; autosave every 10 seconds, on mission transitions and on page hide.
 - Android WebView asset bundling and local Wi-Fi co-op foundation.
 
 ## Production milestones
