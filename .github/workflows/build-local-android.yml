@@ -2,7 +2,7 @@ name: Build AFTERGLOW Local Android
 on:
   push:
     branches: [local-coop-foundation]
-    paths: ['android-host/**', '.github/workflows/build-local-android.yml']
+    paths: ['android-host/**', 'index.html', '.github/workflows/build-local-android.yml']
   workflow_dispatch:
 jobs:
   build:
