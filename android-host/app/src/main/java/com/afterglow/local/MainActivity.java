@@ -42,8 +42,17 @@ public class MainActivity extends Activity {
     join.setOnClickListener(v->{String ip=hostField.getText().toString().trim();if(ip.isEmpty()){hostField.setError("Enter the host phone IP");return;}openGame(ip);});
   }
   private void openGame(String host){
-    web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);setContentView(web);
-    web.loadUrl(GAME+"?coop=local&host="+host);
+    web=new WebView(this);
+    WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
+    s.setAllowFileAccess(false);s.setAllowContentAccess(false);
+    s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+    assetLoader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
+    web.setWebViewClient(new WebViewClientCompat(){
+      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){return assetLoader.shouldInterceptRequest(request.getUrl());}
+      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view,String url){return assetLoader.shouldInterceptRequest(Uri.parse(url));}
+    });
+    setContentView(web);
+    web.loadUrl("https://appassets.androidplatform.net/assets/index.html?coop=local&host="+host);
   }
   private String lanIp(){try{Enumeration<NetworkInterface> it=NetworkInterface.getNetworkInterfaces();while(it.hasMoreElements()){NetworkInterface n=it.nextElement();Enumeration<InetAddress> a=n.getInetAddresses();while(a.hasMoreElements()){InetAddress x=a.nextElement();if(!x.isLoopbackAddress()&&x instanceof Inet4Address)return x.getHostAddress();}}}catch(Exception ignored){}return "Find this phone's Wi-Fi IP in Android network settings";}
   @Override public void onBackPressed(){if(web!=null){web.destroy();web=null;}showMenu();}
