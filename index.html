@@ -80,7 +80,7 @@ async function loadOfflinePBRPack(){
   if(!response.ok)throw new Error('PBR manifest unavailable');
   const manifest=await response.json();
   const memory=Number(navigator.deviceMemory||4);
-  const edge=memory>=8?2048:memory>=6?1024:768;
+  const edge=memory>=8?1024:memory>=6?768:512;
   const maxEdge=Math.min(edge,renderer.capabilities.maxTextureSize||2048);
   const loadMap=async(path,isColor,repeat)=>{
    const r=await fetch('./game-assets/'+path);if(!r.ok)throw new Error('Texture missing: '+path);
