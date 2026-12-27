@@ -45,7 +45,7 @@ def pick_resolution(records):
     for p,_ in records:
         for part in p:
             if re.fullmatch(r"\d+k",part.lower()): available.add(part.lower())
-    for r in ("8k","4k","2k","1k"):
+    for r in ("4k","2k","1k","8k"):
         if r in available: return r
     return None
 
@@ -87,7 +87,7 @@ def main():
             file_tree=request("https://api.polyhaven.com/files/"+asset_id)
             records=collect(file_tree)
             resolution=pick_resolution(records)
-            print(f"Inspecting {asset_id}: {len(records)} files; resolution={resolution}; paths={[p for p,_ in records[:5]]}",flush=True)
+            print(f"Inspecting {asset_id}: {len(records)} files; resolution={resolution}",flush=True)
             if not resolution: continue
             # Select one best image for each PBR channel at the highest common resolution.
             by_type={}
@@ -97,17 +97,17 @@ def main():
                 if not ext and parts[-1].lower() in ("jpg","jpeg","png","tif","tiff"): ext="."+parts[-1].lower()
                 if ext not in (".jpg",".jpeg",".png",".tif",".tiff"): continue
                 kind=map_type(parts[:-1])
-                if not kind: continue
+                if kind not in ("albedo","normal","roughness","metallic"): continue
                 # JPG is preferred for albedo/roughness; PNG for normal/height when present.
                 rank=(0 if (kind in ("normal","height","ao") and ext==".png") or (kind in ("albedo","roughness","metallic") and ext in (".jpg",".jpeg")) else 1)
                 if kind not in by_type or rank<by_type[kind][0]:
                     by_type[kind]=(rank,info,ext)
             if "albedo" not in by_type:
-                print(f"No albedo map found for {asset_id}; channels={list(by_type)}",flush=True)
+                print(f"No usable albedo map found for {asset_id}; channels={list(by_type)}",flush=True)
                 continue
             selected={k:v for k,(_,v,_) in by_type.items()}
             size=sum(int(v.get("size",0)) for v in selected.values())
-            if size<=0 or total+size>MAXIMUM: continue
+            if size<=0 or size>65*1024*1024 or total+size>MAXIMUM: continue
             folder=TEXTURE_ROOT/asset_id
             folder.mkdir(parents=True,exist_ok=True)
             maps={}
