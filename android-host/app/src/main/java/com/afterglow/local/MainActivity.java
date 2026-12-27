@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     Button join=new Button(this);join.setText("JOIN PARTNER'S WORLD");root.addView(join);
     TextView note=new TextView(this);note.setTextColor(Color.GRAY);note.setTextSize(12);note.setPadding(0,22,0,0);note.setText("Game and 3D engine are stored inside this APK. Local co-op works over the same Wi-Fi or hotspot without internet.");root.addView(note);
     setContentView(root);
-    start.setOnClickListener(v->{try{if(server==null){server=new LocalWorld();server.start();}String ip=lanIp();info.setText("LOCAL WORLD READY\nHost address: "+ip+"\nTell your partner to enter this IP.");openGame("127.0.0.1");}catch(Exception e){info.setText("Could not start host: "+e.getMessage());}});
+    start.setOnClickListener(v->{try{if(server==null){server=new LocalWorld();info.setText("Starting local world…");server.start();}else{String ip=lanIp();info.setText("LOCAL WORLD READY\nHost address: "+ip+"\nTell your partner to enter this IP.");openGame("127.0.0.1");}}catch(Exception e){info.setText("Could not start host: "+e.getMessage());}});
     join.setOnClickListener(v->{String ip=hostField.getText().toString().trim();if(ip.isEmpty()){hostField.setError("Enter the host phone IP");return;}openGame(ip);});
   }
   private void openGame(String host){
@@ -74,6 +74,6 @@ public class MainActivity extends Activity {
     }catch(Exception ignored){}}
     @Override public void onClose(WebSocket c,int code,String reason,boolean remote){players.values().removeIf(p->p.ws==c);sync();}
     @Override public void onError(WebSocket c,Exception e){}
-    @Override public void onStart(){}
+    @Override public void onStart(){runOnUiThread(()->{if(info!=null){String ip=lanIp();info.setText("LOCAL WORLD READY\\nHost address: "+ip+"\\nTell your partner to enter this IP.");openGame("127.0.0.1");}});}
   }
 }
