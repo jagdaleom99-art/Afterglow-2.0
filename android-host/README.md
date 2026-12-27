@@ -9,7 +9,7 @@ This Android companion app starts a small WebSocket host on the phone's local ne
 - Without `coop=local`, the existing Render Internet Co-op connection remains unchanged.
 
 ## Build
-Open the `android-host` folder in Android Studio, allow Gradle sync, then Build > Build APK(s). The app has not yet been compiled or device-tested.
+Open the `android-host` folder in Android Studio, allow Gradle sync, then Build > Build APK(s). The app build is automated through the repository's GitHub Actions workflow. Device testing is still pending.
 
 ## Important limitation
 This first foundation is **not yet an offline-ready release**. The game page and Three.js currently load from Vercel/CDN, so both phones still need internet access to load the game assets, even though player synchronization travels over the local Wi-Fi/hotspot. Bundling the game and Three.js locally is required before true no-internet play.
