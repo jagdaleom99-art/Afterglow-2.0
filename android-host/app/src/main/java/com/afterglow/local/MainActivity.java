@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
       @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view,String url){return assetLoader.shouldInterceptRequest(Uri.parse(url));}
     });
     setContentView(web);
-    web.loadUrl("https://appassets.androidplatform.net/assets/index.html?coop=local&host="+host);
+    web.loadUrl("https://appassets.androidplatform.net/assets/index.html?coop=local&host="+Uri.encode(host)+"&lan="+Uri.encode(host.equals("127.0.0.1")?lanIp():host));
   }
   private String lanIp(){try{Enumeration<NetworkInterface> it=NetworkInterface.getNetworkInterfaces();while(it.hasMoreElements()){NetworkInterface n=it.nextElement();Enumeration<InetAddress> a=n.getInetAddresses();while(a.hasMoreElements()){InetAddress x=a.nextElement();if(!x.isLoopbackAddress()&&x instanceof Inet4Address)return x.getHostAddress();}}}catch(Exception ignored){}return "Find this phone's Wi-Fi IP in Android network settings";}
   @Override public void onBackPressed(){if(web!=null){web.destroy();web=null;}showMenu();}
