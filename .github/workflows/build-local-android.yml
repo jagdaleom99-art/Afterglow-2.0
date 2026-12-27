@@ -16,6 +16,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle offline game assets
+        run: |
+          mkdir -p android-host/app/src/main/assets
+          cp index.html android-host/app/src/main/assets/index.html
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/mrdoob/three.js/r160/build/three.module.js -o android-host/app/src/main/assets/three.module.js
+          test -s android-host/app/src/main/assets/index.html
+          test -s android-host/app/src/main/assets/three.module.js
       - name: Build debug APK
         working-directory: android-host
         run: gradle assembleDebug
