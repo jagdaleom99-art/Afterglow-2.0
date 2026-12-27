@@ -6,6 +6,10 @@ import android.graphics.Color;
 import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebResourceRequest;
+import android.net.Uri;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewClientCompat;
 import android.widget.*;
 import android.text.InputType;
 import org.java_websocket.server.WebSocketServer;
@@ -22,7 +26,7 @@ public class MainActivity extends Activity {
   private WebView web;
   private EditText hostField;
   private TextView info;
-  private static final String GAME="https://afterglow-20.vercel.app/";
+  private WebViewAssetLoader assetLoader;
   @Override public void onCreate(Bundle b){super.onCreate(b); showMenu();}
   private void showMenu(){
     LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(28,36,28,24);root.setBackgroundColor(Color.rgb(12,18,32));
@@ -32,7 +36,7 @@ public class MainActivity extends Activity {
     info=new TextView(this);info.setTextColor(Color.WHITE);info.setPadding(0,14,0,14);root.addView(info);
     hostField=new EditText(this);hostField.setSingleLine(true);hostField.setHint("Host phone IP address");hostField.setInputType(InputType.TYPE_CLASS_PHONE);root.addView(hostField);
     Button join=new Button(this);join.setText("JOIN PARTNER'S WORLD");root.addView(join);
-    TextView note=new TextView(this);note.setTextColor(Color.GRAY);note.setTextSize(12);note.setPadding(0,22,0,0);note.setText("Local connection uses your Wi-Fi/hotspot. The game page and 3D assets currently load from the internet.");root.addView(note);
+    TextView note=new TextView(this);note.setTextColor(Color.GRAY);note.setTextSize(12);note.setPadding(0,22,0,0);note.setText("Game and 3D engine are stored inside this APK. Local co-op works over the same Wi-Fi or hotspot without internet.");root.addView(note);
     setContentView(root);
     start.setOnClickListener(v->{try{if(server==null){server=new LocalWorld();server.start();}String ip=lanIp();info.setText("LOCAL WORLD READY\nHost address: "+ip+"\nTell your partner to enter this IP.");openGame("127.0.0.1");}catch(Exception e){info.setText("Could not start host: "+e.getMessage());}});
     join.setOnClickListener(v->{String ip=hostField.getText().toString().trim();if(ip.isEmpty()){hostField.setError("Enter the host phone IP");return;}openGame(ip);});
