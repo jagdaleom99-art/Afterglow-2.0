@@ -30,8 +30,7 @@ setTimeout(function(){if(!window.__afterglowBoot){var n=document.getElementById(
 
 <script type="module">
 import * as THREE from 'three';
-const params=new URLSearchParams(location.search);const LOCAL_MODE=params.get('coop')==='local';const WS_URL=LOCAL_MODE?'ws://'+(params.get('host')||'127.0.0.1')+':8765':'wss://afterglow-multiplayer.onrender.com';if(LOCAL_MODE){el('status').textContent='Local co-op · connecting to '+(params.get('host')||'this phone');el('join').textContent='ENTER LOCAL WORLD'}
-const el=id=>document.getElementById(id),world=el('world'),gate=el('gate'),controls=el('controls'),status=el('status'),toast=el('toast');
+const el=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const LOCAL_MODE=params.get('coop')==='local';const WS_URL=LOCAL_MODE?'ws://'+(params.get('host')||'127.0.0.1')+':8765':'wss://afterglow-multiplayer.onrender.com';const world=el('world'),gate=el('gate'),controls=el('controls'),status=el('status'),toast=el('toast');if(LOCAL_MODE){status.textContent='Local co-op · connecting to '+(params.get('host')||'this phone');el('join').textContent='ENTER LOCAL WORLD'}
 let socket=null,myId='',bond=12,remote=new Map(),joy={x:0,y:0},drag=false,sprinting=false,crouch=false,jumpV=0,lastSend=0,mapObj=null,activeCity='Pune',leafletPromise=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9ce);scene.fog=new THREE.Fog(0x9bb9ce,65,230);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
