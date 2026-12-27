@@ -101,7 +101,8 @@ async function loadOfflinePBRPack(){
    material.name='Poly Haven CC0 · '+asset.name;sets.push({id:asset.id,name:asset.name,material,maps});
   }
   if(!sets.length)throw new Error('No usable PBR materials in offline pack');
-  ground.material.map=sets[0].maps.albedo;ground.material.normalMap=sets[0].maps.normal||null;ground.material.roughnessMap=sets[0].maps.roughness||null;ground.material.color.set(0xffffff);ground.material.map.repeat.set(34,34);ground.material.needsUpdate=true;
+  const groundSet=sets.find(s=>/grass|soil|dirt|ground|sand/i.test(s.id+' '+s.name))||sets[0];
+  ground.material.map=groundSet.maps.albedo;ground.material.normalMap=groundSet.maps.normal||null;ground.material.roughnessMap=groundSet.maps.roughness||null;ground.material.color.set(0xffffff);ground.material.map.repeat.set(34,34);ground.material.needsUpdate=true;
   const roadSet=sets.find(s=>/asphalt|road|pavement/i.test(s.id+' '+s.name))||sets[1]||sets[0];
   roadMat.map=roadSet.maps.albedo;roadMat.normalMap=roadSet.maps.normal||null;roadMat.roughnessMap=roadSet.maps.roughness||null;roadMat.color.set(0xffffff);roadMat.map.repeat.set(8,8);roadMat.needsUpdate=true;
   pbrBuildingMeshes.forEach((mesh,i)=>{const s=sets[(i+2)%sets.length];mesh.material=s.material;});
