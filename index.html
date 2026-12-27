@@ -37,12 +37,12 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});window.__afterglowBoot=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x465044,2.0));
 const sun=new THREE.DirectionalLight(0xffe0bd,2.5);sun.position.set(-45,65,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00018;scene.add(sun);
-const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const pbrBuildingMeshes=[];const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(0x596b59));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);function makeNoiseTexture(base,grain,seed=7){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);let n=seed;for(let i=0;i<18000;i++){n=(n*1664525+1013904223)>>>0;const px=n%512;n=(n*1664525+1013904223)>>>0;const py=n%512;const a=.025+(n%100)/1400;x.fillStyle='rgba('+grain+','+a+')';x.fillRect(px,py,1+(n%3),1+(n%3))}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(18,18);t.colorSpace=THREE.SRGBColorSpace;return t}ground.material.map=makeNoiseTexture('#596b59','30,38,24');ground.material.color.set(0xffffff);ground.material.needsUpdate=true;
 const roadMat=mat(0x303744),sideMat=mat(0xb8b1a4),lineMat=mat(0xe6d8a5);
 function road(x,z,w,d){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);r.position.set(x,.04,z);r.receiveShadow=true;scene.add(r);const curb=new THREE.Mesh(new THREE.BoxGeometry(w+1,.18,d+1),sideMat);curb.position.set(x,-.03,z);scene.add(curb);if(w>d){for(let xx=x-w/2+4;xx<x+w/2;xx+=8){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.015,.13),lineMat);l.position.set(xx,.11,z);scene.add(l)}}else{for(let zz=z-d/2+4;zz<z+d/2;zz+=8){const l=new THREE.Mesh(new THREE.BoxGeometry(.13,.015,3),lineMat);l.position.set(x,.11,zz);scene.add(l)}}}
 road(0,0,20,420);road(-85,-20,130,13);road(80,45,120,13);road(0,-105,210,12);road(0,105,210,12);
-function building(x,z,w,h,d,color,kind=0){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,d+.3),mat(kind===1?0x493e49:0x5a5960));roof.position.y=h+.15;g.add(roof);for(let y=1.2;y<h-1;y+=2.2)for(let xx=-w/2+1;xx<w/2-.5;xx+=2){const win=new THREE.Mesh(new THREE.BoxGeometry(.85,1.05,.07),new THREE.MeshStandardMaterial({color:0xffdca3,emissive:0x55351a,emissiveIntensity:.28}));win.position.set(xx,y,d/2+.045);g.add(win)}g.position.set(x,0,z);scene.add(g);return g}
+function building(x,z,w,h,d,color,kind=0){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;body.name='pbr-building-body';pbrBuildingMeshes.push(body);g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,d+.3),mat(kind===1?0x493e49:0x5a5960));roof.position.y=h+.15;g.add(roof);for(let y=1.2;y<h-1;y+=2.2)for(let xx=-w/2+1;xx<w/2-.5;xx+=2){const win=new THREE.Mesh(new THREE.BoxGeometry(.85,1.05,.07),new THREE.MeshStandardMaterial({color:0xffdca3,emissive:0x55351a,emissiveIntensity:.28}));win.position.set(xx,y,d/2+.045);g.add(win)}g.position.set(x,0,z);scene.add(g);return g}
 const palette=[0xa58d7d,0x8397a6,0xc6aa8d,0x71877f,0xb9a6ad,0x9d9c88];
 for(let i=0;i<68;i++){const side=i%2?1:-1,x=side*(16+Math.random()*90),z=-190+i*5.7,w=7+Math.random()*9,h=7+Math.random()*24,d=7+Math.random()*10;building(x,z,w,h,d,palette[i%palette.length],i%5===0?1:0)}
 // A small romantic riverside garden in the centre of the playable district.
@@ -74,6 +74,42 @@ function npcPair(x,z){const a=makeHuman({shirt:0x477b9d,pants:0x29334a,scale:.92
 const couples=[npcPair(29,-5),npcPair(42,-31),npcPair(-35,48),npcPair(66,70)];
 const walkers=[];for(let i=0;i<9;i++){const h=makeHuman({shirt:palette[i%palette.length],pants:0x303849,scale:.85});h.root.position.set((Math.random()-.5)*110,0,(Math.random()-.5)*170);scene.add(h.root);walkers.push({h,dir:Math.random()*6.28,phase:Math.random()*8})}
 const vendors=[];for(let i=0;i<3;i++){building(-22+i*22,32,5,4,4,[0xc48b68,0x8c9d9b,0xb28ca0][i]);const canopy=new THREE.Mesh(new THREE.BoxGeometry(6,.22,4),mat([0xc46c76,0x668a9e,0xd0aa67][i]));canopy.position.set(-22+i*22,4.2,32);scene.add(canopy)}
+async function loadOfflinePBRPack(){
+ try{
+  const response=await fetch('./game-assets/manifest.json');
+  if(!response.ok)throw new Error('PBR manifest unavailable');
+  const manifest=await response.json();
+  const memory=Number(navigator.deviceMemory||4);
+  const edge=memory>=8?2048:memory>=6?1024:768;
+  const maxEdge=Math.min(edge,renderer.capabilities.maxTextureSize||2048);
+  const loadMap=async(path,isColor,repeat)=>{
+   const r=await fetch('./game-assets/'+path);if(!r.ok)throw new Error('Texture missing: '+path);
+   const bitmap=await createImageBitmap(await r.blob(),{resizeWidth:maxEdge,resizeHeight:maxEdge,resizeQuality:'high'});
+   const t=new THREE.Texture(bitmap);t.colorSpace=isColor?THREE.SRGBColorSpace:THREE.NoColorSpace;
+   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);
+   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t;
+  };
+  const sets=[];
+  for(const asset of (manifest.textures||[])){
+   const maps={};
+   for(const [kind,path] of Object.entries(asset.maps||{})){
+    if(!['albedo','normal','roughness','metallic'].includes(kind))continue;
+    maps[kind]=await loadMap(path,kind==='albedo',kind==='albedo'?2:2);
+   }
+   if(!maps.albedo)continue;
+   const material=new THREE.MeshStandardMaterial({color:0xffffff,map:maps.albedo,normalMap:maps.normal||null,roughnessMap:maps.roughness||null,metalnessMap:maps.metallic||null,roughness:.92,metalness:maps.metallic?.15:0});
+   material.name='Poly Haven CC0 · '+asset.name;sets.push({id:asset.id,name:asset.name,material,maps});
+  }
+  if(!sets.length)throw new Error('No usable PBR materials in offline pack');
+  ground.material.map=sets[0].maps.albedo;ground.material.normalMap=sets[0].maps.normal||null;ground.material.roughnessMap=sets[0].maps.roughness||null;ground.material.color.set(0xffffff);ground.material.map.repeat.set(34,34);ground.material.needsUpdate=true;
+  const roadSet=sets.find(s=>/asphalt|road|pavement/i.test(s.id+' '+s.name))||sets[1]||sets[0];
+  roadMat.map=roadSet.maps.albedo;roadMat.normalMap=roadSet.maps.normal||null;roadMat.roughnessMap=roadSet.maps.roughness||null;roadMat.color.set(0xffffff);roadMat.map.repeat.set(8,8);roadMat.needsUpdate=true;
+  pbrBuildingMeshes.forEach((mesh,i)=>{const s=sets[(i+2)%sets.length];mesh.material=s.material;});
+  say('Offline PBR world loaded · '+sets.length+' surface materials');
+  const credit=document.createElement('div');credit.textContent='WORLD MATERIALS · POLY HAVEN CC0';credit.style.cssText='position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font:9px system-ui;letter-spacing:1px;color:#ffffff99;pointer-events:none;z-index:2';document.body.appendChild(credit);
+ }catch(err){console.warn('AFTERGLOW PBR pack:',err);say('Using built-in world materials');}
+}
+loadOfflinePBRPack();
 function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>toast.style.display='none',2800)}
 function setBond(n){bond=n;el('bond').textContent='♡ Bond '+bond+'%'}
 function openPublicWorld(){status.textContent='Connecting to AFTERGLOW…';socket=new WebSocket(WS_URL);socket.onopen=()=>socket.send(JSON.stringify({type:'public_join',name:el('player').value||'Player',role:el('player').value||'Player'}));socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='error'){status.textContent=m.message;return}if(m.type==='joined'){myId=m.id;gate.style.display='none';controls.style.display='flex';say('Welcome to the shared world ♡');status.textContent='Connected to the shared world'}if(m.type==='state'){setBond(m.bond);let hasSaniyaa=false;for(const p of m.players){if(p.id===myId)continue;let a=remote.get(p.id);if(!a){a=makeHuman({shirt:p.role.toLowerCase().includes('sani')?0xd77eaa:0x557eae,pants:0x30334a});scene.add(a.root);remote.set(p.id,a)}a.root.position.set(p.x,0,p.z);a.root.rotation.y=p.rot||0;a.walking=true;if(p.role.toLowerCase().includes('sani'))hasSaniyaa=true}for(const [id,a] of remote)if(!m.players.some(p=>p.id===id)){scene.remove(a.root);remote.delete(id)}saniyaa.root.visible=!hasSaniyaa}if(m.type==='event'){say(m.text);if(m.bond!=null)setBond(m.bond)}};socket.onerror=()=>status.textContent='Server connection issue. Try again shortly.';socket.onclose=()=>{if(gate.style.display==='none')say('Connection lost. Refresh to reconnect.')}}
