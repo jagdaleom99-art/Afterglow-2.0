@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<div id="world"></div><div id="hud"><div class="chip">AFTERGLOW 2.0 · PUNE × SOLAPUR</div><div class="chip" id="bond">♡ Bond 12%</div></div>
+<div id="world"></div><div id="hud"><div class="chip">AFTERGLOW 2.0 · PUNE × SOLAPUR</div><div class="chip" id="bond">♡ Bond 12%</div><div class="chip" id="localAddress" style="display:none"></div></div>
 <button id="mapBtn">📍 REAL CITY MAP</button>
 <div id="mapPanel"><div id="mapHead"><div class="mapBtns"><button id="puneMap">PUNE</button><button id="solapurMap">SOLAPUR</button></div><button class="alt" id="closeMap">CLOSE ✕</button></div><div id="map"></div></div>
 <div id="gate"><div id="card"><h1>AFTERGLOW</h1><div style="color:#cbb8d7;font-size:12px;letter-spacing:2px">A WORLD FOR TWO</div><p>Explore a living romantic world inspired by Pune and Solapur. Join the shared public world — no codes, no private rooms.</p><input id="player" maxlength="18" value="Omm" placeholder="Your name"><button id="join">ENTER PUBLIC WORLD</button><div id="status">The world is waiting for you ♡</div></div></div>
@@ -30,7 +30,7 @@ setTimeout(function(){if(!window.__afterglowBoot){var n=document.getElementById(
 
 <script type="module">
 import * as THREE from 'three';
-const el=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const LOCAL_MODE=params.get('coop')==='local';const WS_URL=LOCAL_MODE?'ws://'+(params.get('host')||'127.0.0.1')+':8765':'wss://afterglow-multiplayer.onrender.com';const world=el('world'),gate=el('gate'),controls=el('controls'),status=el('status'),toast=el('toast');if(LOCAL_MODE){status.textContent='Local co-op · connecting to '+(params.get('host')||'this phone');el('join').textContent='ENTER LOCAL WORLD'}
+const el=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const LOCAL_MODE=params.get('coop')==='local';const WS_URL=LOCAL_MODE?'ws://'+(params.get('host')||'127.0.0.1')+':8765':'wss://afterglow-multiplayer.onrender.com';const world=el('world'),gate=el('gate'),controls=el('controls'),status=el('status'),toast=el('toast');if(LOCAL_MODE){status.textContent='Local co-op · connecting to '+(params.get('host')||'this phone');el('join').textContent='ENTER LOCAL WORLD';const lan=params.get('lan');if(lan){el('localAddress').textContent='PARTNER HOST: '+lan;el('localAddress').style.display='block'}}
 let socket=null,myId='',bond=12,remote=new Map(),joy={x:0,y:0},drag=false,sprinting=false,crouch=false,jumpV=0,lastSend=0,mapObj=null,activeCity='Pune',leafletPromise=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9ce);scene.fog=new THREE.Fog(0x9bb9ce,65,230);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
