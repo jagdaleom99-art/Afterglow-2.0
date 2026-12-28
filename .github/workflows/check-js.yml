@@ -1,0 +1,23 @@
+name: Check AFTERGLOW JavaScript
+on:
+  push:
+    branches: [local-coop-foundation]
+    paths: ['index.html', '.github/workflows/check-js.yml']
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check module syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open('index.html', encoding='utf-8').read()
+          m=re.search(r'<script type="module">([\s\S]*?)</script>', s)
+          assert m, 'Module script not found'
+          open('/tmp/game.mjs','w',encoding='utf-8').write(m.group(1))
+          PY
+          node --check /tmp/game.mjs
